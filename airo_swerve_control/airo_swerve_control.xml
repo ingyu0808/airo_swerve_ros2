@@ -1,0 +1,7 @@
+<library path="swerve_drive_controller">
+  <class name="airo_swerve_control/SwerveDriveController"
+         type="airo_swerve_control::SwerveDriveController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>4륜 swerve 구동 컨트롤러: cmd_vel → 조향 위치·바퀴 속도, 바퀴 엔코더 → odom</description>
+  </class>
+</library>

@@ -1,0 +1,7 @@
+<library path="swerve_system_hardware">
+  <class name="airo_swerve_base/SwerveSystemHardware"
+         type="airo_swerve_base::SwerveSystemHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>실물 swerve 로봇: RMD-X8 조향(SocketCAN) + MD400T/MDH250 구동(RS485)</description>
+  </class>
+</library>

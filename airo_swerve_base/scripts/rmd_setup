@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import sys
+
+from airo_swerve_base.rmd_setup import main
+
+sys.exit(main())

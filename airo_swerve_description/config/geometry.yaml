@@ -1,0 +1,10 @@
+# 로봇 기하 — CAD(STEP)에서 잰 값. 단위 m, rad.
+# 컨트롤러 설정(airo_swerve_control/config/swerve_controllers.yaml)의 module_x/module_y/wheel_radius와
+# 같아야 한다 (airo_swerve_bringup의 test_config_consistency.py가 확인한다).
+wheelbase: 0.586              # 앞뒤 조향축 사이 거리
+track: 0.49591                # 좌우 조향축 사이 거리
+wheel_radius: 0.103           # MDH250 타이어 Ø206. 실측 확인 2026-12-20: odom 1.505 m 직진 = 줄자 거리와 일치
+wheel_width: 0.049            # 타이어 접지 폭
+steering_axis_height: 0.238   # RMD 출력 플랜지 면 높이 (지면 기준). 바퀴 축은 이보다 0.135 m 아래
+steering_limit: 6.28318531    # 조향 범위 ±360° (슬립링 없음. 케이블을 두 바퀴 감을 수 있게 고쳤다, 2026-12-20)
+cad_front_is_plus_z: true     # 앞쪽 = SolidWorks +Z 끝. false면 외형 메시만 180° 돌린다 (모듈 위치는 대칭)

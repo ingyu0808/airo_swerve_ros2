@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- swerve 모듈 1개: 차체 고정부 외형 + 조향 조인트(수직축) + 바퀴 조인트(조향 링크의 y축).
+       x, y: base_link 기준 조향축 위치. mesh_yaw: 외형 메시 회전 (오른쪽 모듈은 π) -->
+  <xacro:macro name="swerve_module" params="prefix x y mesh_yaw">
+    <xacro:property name="steer_h" value="${geom['steering_axis_height']}"/>
+    <xacro:property name="r" value="${geom['wheel_radius']}"/>
+    <xacro:property name="w" value="${geom['wheel_width']}"/>
+    <xacro:property name="lim" value="${geom['steering_limit']}"/>
+    <!-- 조향 링크: Wheel_BK + Wheel_Neck_Axis_BK, CAD 부피 × 2.7 → 0.41 kg, 무게중심은 축에서 바퀴 반대쪽 30 mm·아래 53 mm -->
+    <xacro:property name="steer_mass" value="0.41"/>
+    <xacro:property name="steer_com_y" value="${-0.0305 * cos(mesh_yaw)}"/>
+    <!-- 바퀴: MDH250 데이터시트 4 kg -->
+    <xacro:property name="wheel_mass" value="4.0"/>
+
+    <!-- 차체 고정부 외형은 chassis_link에 붙인다 (서스펜션은 고정) -->
+    <joint name="${prefix}_module_body_joint" type="fixed">
+      <parent link="chassis_link"/>
+      <child link="${prefix}_module_body_link"/>
+      <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}_module_body_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 ${mesh_yaw}"/>
+        <geometry><mesh filename="package://airo_swerve_description/meshes/module_body.stl"/></geometry>
+        <material name="frame_grey"/>
+      </visual>
+      <inertial>
+        <!-- 고정부 질량은 chassis_link에 합쳐 두었다. Gazebo가 고정 조인트를 합칠 때 0 질량 링크를 피하려고 작은 값만 준다 -->
+        <origin xyz="0 0 0.3" rpy="0 0 0"/>
+        <mass value="0.01"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_steering_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="${prefix}_steering_link"/>
+      <origin xyz="${x} ${y} ${steer_h}" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <!-- RMD-X8-P20-150: 정격 43 N·m, 정격 출력속도 127 rpm = 13.3 rad/s -->
+      <limit lower="${-lim}" upper="${lim}" effort="43.0" velocity="13.3"/>
+      <dynamics damping="0.5" friction="0.0"/>
+    </joint>
+    <link name="${prefix}_steering_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 ${mesh_yaw}"/>
+        <geometry><mesh filename="package://airo_swerve_description/meshes/steering.stl"/></geometry>
+        <material name="bracket_blue"/>
+      </visual>
+      <inertial>
+        <origin xyz="0 ${steer_com_y} -0.053" rpy="0 0 0"/>
+        <mass value="${steer_mass}"/>
+        <inertia ixx="1.2e-3" ixy="0" ixz="0" iyy="1.0e-3" iyz="0" izz="4.0e-4"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="${prefix}_steering_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="0 0 ${r - steer_h}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <!-- MDH250: 최대 16 N·m, 정격 200 rpm = 20.9 rad/s -->
+      <limit effort="16.0" velocity="20.9"/>
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 ${mesh_yaw}"/>
+        <geometry><mesh filename="package://airo_swerve_description/meshes/wheel.stl"/></geometry>
+        <material name="tire_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${r}" length="${w}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="${wheel_mass * (3 * r * r + w * w) / 12.0}" ixy="0" ixz="0"
+                 iyy="${wheel_mass * r * r / 2.0}" iyz="0"
+                 izz="${wheel_mass * (3 * r * r + w * w) / 12.0}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+</robot>

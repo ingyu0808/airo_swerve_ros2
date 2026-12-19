@@ -1,0 +1,48 @@
+# 실물 하드웨어 설정 (bringup.launch.py sim:=false). xacro가 읽어 ros2_control 파라미터로 넘긴다.
+# 통신 방식과 값은 실물에서 모터를 돌려 본 시험 프로그램(MD400T·RMD 실물 시험 프로그램)과 같다.
+# 조향 영점(steering_zero_offset_deg)은 `ros2 run airo_swerve_base rmd_setup calibrate --config <이 파일> --write`가 써 준다.
+# 방향 부호(direction)는 바퀴를 띄운 상태에서 README '처음 설정' 순서대로 확인해 고친다.
+
+# --- CAN: RMD-X8 조향 4개, 표준 CAN 1 Mbps, ID 1~4 ---
+can_backend: zlg                   # zlg: MYACTUATOR USB-CAN(ZLG USBCAN-I 계열, 시험 프로그램이 쓴 어댑터)
+                                   # socketcan: 커널 드라이버가 있는 어댑터(candleLight/gs_usb, PEAK 등)
+zlg_library: libusbcan.so          # ZLG USBCAN 리눅스 드라이버. 이름만 쓰면 ldconfig 경로(/usr/local/lib 등)에서 찾는다
+zlg_device_type: 3                 # 3 = USBCAN-I (채널 1개), 4 = USBCAN-II
+zlg_device_index: 0
+zlg_channel: 0                     # CAN0
+can_bitrate: 1000000               # zlg일 때 어댑터에 설정. socketcan은 ip link(udev 규칙)로 1 Mbps
+can_interface: can0                # socketcan일 때 인터페이스 이름
+
+# --- RS485: MD400T 2대 (U2D2 RS-485). 어느 바퀴가 어느 ID·채널인지는 아래 modules ---
+rs485_port: /dev/swerve_rs485      # udev 규칙이 만든 링크 (U2D2 = FTDI 0403:6014)
+rs485_baudrate: 19200              # 드라이버 설정 그대로 (시험 프로그램 기본값)
+md_pc_mid: 184                     # 보내는 패킷 머리 183 184 (시험 프로그램과 같다)
+md_feedback_mode: reply            # reply: PID 207의 D6 = 2로 210 응답 받기. 실물 확인 2026-12-20: 드라이버당 24 ms, 400/400 응답
+                                   # request: PID 207(응답 없음) → PID 4로 210 요청 (시험 프로그램 방식, 드라이버당 52 ms)
+md_check_params: true              # 시작 시 모델명·설정(PID 79·21·65·156·170·82·71·185)이 시험 프로그램 기준과 다르면 운전 안 함
+
+can_rate_hz: 100                   # 조향 명령·각도 읽기 주기
+rs485_rate_hz: 20                  # 바퀴 명령·피드백 주기 상한. 19200 bps reply 방식에서 두 드라이버 한 주기 ≈ 50 ms (실측 ~19 Hz)
+comm_timeout_ms: 400               # 이 시간 동안 응답이 없는 장치가 있으면 FAULT
+rmd_comm_watchdog_ms: 300          # RMD 통신 끊김 보호(0xB3). 응답이 보낸 값과 같아야 운전. 0이면 설정 안 함
+steering_max_speed_dps: 720        # 조향 최대 속도 (0xA4 maxSpeed, 출력축 °/s). 실측 300° 이동에서 최고 ~680 °/s (가감속이 한계)
+# 조향 가감속은 RMD ROM에 저장된 값이 정한다 (0xA4엔 가속 항목이 없다). 공장값 5000 °/s²(모터축)이면 출력축 ~250 °/s²라
+# 180°에 1.6 s, 720 °/s에 못 닿는다. 2026-12-20 네 모터 모두 30000으로 바꿈 → 180° 0.7 s, 300° 0.9 s (최고 ~680 °/s).
+#   확인/변경: ros2 run airo_swerve_base rmd_setup accel [값]   (bringup을 끄고. 모터 교체 시 다시)
+wheel_counts_per_rev: 16384        # MDH250 엔코더 4096 PPR × 4 체배로 가정. /diagnostics의 counts_per_rev_estimate로 확인
+max_wheel_rpm: 200                 # MDH250 정격. 명령을 이 값으로 자른다 (PID 207 범위 ±200)
+auto_recover: false                # false: FAULT(E-stop·통신 끊김) 뒤에는 /swerve_hardware/reset 호출 전까지 정지
+startup_timeout_ms: 3000           # 활성화 시 모든 모터 응답·시작 점검을 기다리는 시간. 넘으면 FAULT로 시작
+
+# 모듈 배치 (2026-12-20 실물 확인): 실제 위치 ↔ 장치
+#   FL = RMD 1, MD400T#2 MOT2      FR = RMD 2, MD400T#2 MOT1
+#   RL = RMD 4, MD400T#1 MOT1      RR = RMD 3, MD400T#1 MOT2
+#   (바퀴: MD400T ID 2가 앞쪽, ID 1이 뒤쪽. 조향 RMD는 1·2가 앞, 4가 뒤왼, 3이 뒤오른 — 바퀴와 짝이 다르다)
+# 방향 부호는 장치(모터)에 붙은 값이라 위치를 바꿔도 그대로 따라간다 (실물 확인 2026-12-20):
+#   바퀴: MD#1 MOT1 +1, MD#1 MOT2 -1, MD#2 MOT1 -1, MD#2 MOT2 +1 (오른쪽 바퀴가 왼쪽과 반대)
+#   조향: 네 RMD 모두 -1 (모터 +각도 = 위에서 봐서 시계. 오른쪽 명령에 왼쪽으로 가던 것 수정)
+modules:
+  fl: {rmd_id: 1, steering_direction: -1, steering_zero_offset_deg: 0.0, md_id: 2, md_channel: 2, wheel_direction: 1}
+  fr: {rmd_id: 2, steering_direction: -1, steering_zero_offset_deg: 0.0, md_id: 2, md_channel: 1, wheel_direction: -1}
+  rl: {rmd_id: 4, steering_direction: -1, steering_zero_offset_deg: 0.0, md_id: 1, md_channel: 1, wheel_direction: 1}
+  rr: {rmd_id: 3, steering_direction: -1, steering_zero_offset_deg: 0.0, md_id: 1, md_channel: 2, wheel_direction: -1}

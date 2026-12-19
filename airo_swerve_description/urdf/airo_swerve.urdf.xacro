@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!--
+  airo_swerve: 4륜 독립 조향·구동(swerve) 이동 로봇.
+  링크 구성
+    base_link            조향축 4개 중심을 지면에 내린 점 (root, 관성 없음)
+    chassis_link         프레임·커버·상판 + 4개 모듈 고정부(서스펜션, RMD 하우징). 서스펜션은 고정으로 둔다
+    {fl,fr,rl,rr}_steering_link  RMD 출력축에 직결된 바퀴 브래킷 (수직축 회전)
+    {fl,fr,rl,rr}_wheel_link     MDH250 인휠모터
+  인자
+    hardware:=real|mock          ros2_control 하드웨어 선택
+    hardware_config:=<yaml>      hardware:=real일 때 모터 ID·방향·영점 설정 (airo_swerve_bringup/config/hardware.yaml)
+-->
+<robot name="airo_swerve" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="hardware" default="mock"/>
+  <xacro:arg name="hardware_config" default=""/>
+
+  <xacro:property name="geom" value="${xacro.load_yaml('$(find airo_swerve_description)/config/geometry.yaml')}"/>
+  <xacro:property name="hx" value="${geom['wheelbase'] / 2.0}"/>
+  <xacro:property name="hy" value="${geom['track'] / 2.0}"/>
+  <xacro:property name="visual_yaw" value="${0.0 if geom['cad_front_is_plus_z'] else pi}"/>
+
+  <xacro:include filename="$(find airo_swerve_description)/urdf/swerve_module.xacro"/>
+  <xacro:include filename="$(find airo_swerve_description)/urdf/airo_swerve.ros2_control.xacro"/>
+
+  <material name="frame_grey"><color rgba="0.70 0.72 0.75 1.0"/></material>
+  <material name="tire_black"><color rgba="0.12 0.12 0.12 1.0"/></material>
+  <material name="bracket_blue"><color rgba="0.20 0.35 0.65 1.0"/></material>
+
+  <link name="base_link"/>
+
+  <!-- 질량: CAD 부피 × 알루미늄 2.7 g/cm³ (프레임 10.8, 상판 8.5, 커버 2.0, 레일 1.6 kg)
+       + 배터리·전장 추정 8 kg + 모듈 고정부 4 × (서스펜션 1.84 + RMD-X8 1.33 kg). 실측하면 고친다. -->
+  <xacro:property name="chassis_mass" value="43.6"/>
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="chassis_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 ${visual_yaw}"/>
+      <geometry><mesh filename="package://airo_swerve_description/meshes/chassis.stl"/></geometry>
+      <material name="frame_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.285" rpy="0 0 0"/>
+      <geometry><box size="0.81 0.65 0.281"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.29" rpy="0 0 0"/>
+      <mass value="${chassis_mass}"/>
+      <inertia ixx="${chassis_mass * (0.65**2 + 0.28**2) / 12.0}" ixy="0" ixz="0"
+               iyy="${chassis_mass * (0.81**2 + 0.28**2) / 12.0}" iyz="0"
+               izz="${chassis_mass * (0.81**2 + 0.65**2) / 12.0}"/>
+    </inertial>
+  </link>
+
+  <!-- 오른쪽 모듈은 왼쪽 모듈을 수직축으로 180° 돌려 단 것이라 외형 메시에 yaw=π를 더한다.
+       조인트 좌표계는 네 모듈 모두 같다: 조향각 0 = 바퀴가 +x로 굴러가는 방향, 바퀴 +회전 = 전진 -->
+  <xacro:swerve_module prefix="fl" x="${hx}" y="${hy}" mesh_yaw="${visual_yaw}"/>
+  <xacro:swerve_module prefix="fr" x="${hx}" y="${-hy}" mesh_yaw="${visual_yaw + pi}"/>
+  <xacro:swerve_module prefix="rl" x="${-hx}" y="${hy}" mesh_yaw="${visual_yaw}"/>
+  <xacro:swerve_module prefix="rr" x="${-hx}" y="${-hy}" mesh_yaw="${visual_yaw + pi}"/>
+
+  <xacro:swerve_ros2_control hardware="$(arg hardware)" hardware_config="$(arg hardware_config)"/>
+</robot>

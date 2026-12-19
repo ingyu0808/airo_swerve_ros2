@@ -1,0 +1,53 @@
+# 실물(ros2_control_node)과 mock 하드웨어가 같이 쓰는 컨트롤러 설정.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    swerve_drive_controller:
+      type: airo_swerve_control/SwerveDriveController
+
+swerve_drive_controller:
+  ros__parameters:
+    # 모듈 순서: 앞왼쪽, 앞오른쪽, 뒤왼쪽, 뒤오른쪽
+    steering_joints: [fl_steering_joint, fr_steering_joint, rl_steering_joint, rr_steering_joint]
+    wheel_joints: [fl_wheel_joint, fr_wheel_joint, rl_wheel_joint, rr_wheel_joint]
+    # 조향축 위치 [m] = (±wheelbase/2, ±track/2). airo_swerve_description/config/geometry.yaml과 같아야 한다
+    module_x: [0.293, 0.293, -0.293, -0.293]
+    module_y: [0.247955, -0.247955, 0.247955, -0.247955]
+    wheel_radius: 0.103
+
+    steering_min: -6.28318531   # ±360°: 슬립링이 없어 무한 회전은 불가. geometry.yaml steering_limit과 같게
+    steering_max: 6.28318531
+    max_steering_rate: 12.5664  # rad/s = 720°/s (hardware.yaml steering_max_speed_dps와 같게)
+    max_wheel_speed: 2.157      # m/s = MDH250 정격 200 rpm
+    cosine_scaling: true        # 조향이 덜 돌았으면 바퀴 속도 × cos(목표 − 측정): 지금 조향 방향으로 투영한 속도
+    # 바퀴가 '훅 도는' 동작 대책 (README '조향 동작')
+    steering_hold_speed: 0.05   # m/s, 이보다 느린 바퀴는 조향을 붙잡고 바퀴 방향(부호)만 바꾼다
+                                #   (회전 중심이 바퀴 옆을 지날 때 반 바퀴 도는 것 방지). 0이면 끔
+    unwind_speed: 0.10          # m/s, 범위가 ±180°보다 넓을 때 이보다 느린 바퀴는 감긴 조향을 미리 가운데 쪽으로 되감는다. 0이면 끔
+    unwind_to_center: true      # 한계 때문에 되감을 때 가운데(0°) 근처까지 한 번에 (되감기 횟수 절반). false면 180°만
+    max_scrub_speed: 0.05       # m/s, 조향이 덜 돈 바퀴가 옆으로 끌리는 속도 상한. 넘으면 차체 전체를 같은 비율로
+                                #   감속 (±180° 끝에서 되감을 때). 0이면 끔
+
+    linear:
+      max_velocity: 0.8         # m/s (병진 속도 벡터 크기)
+      max_acceleration: 1.0     # m/s²
+    angular:
+      max_velocity: 1.2         # rad/s
+      max_acceleration: 2.0     # rad/s²
+
+    cmd_vel_topic: /cmd_vel
+    use_stamped_vel: false      # Humble의 nav2·teleop_twist_keyboard는 Twist
+    cmd_vel_timeout: 0.5        # s, 넘으면 감속 정지 (조향은 유지)
+
+    odom_topic: /odom
+    odom_frame_id: odom
+    base_frame_id: base_link
+    enable_odom_tf: true        # robot_localization(EKF)을 쓰면 false
+    odom_source: position       # position: 바퀴 엔코더 위치 미분, velocity: 바퀴 속도
+    publish_rate: 50.0
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.01]
