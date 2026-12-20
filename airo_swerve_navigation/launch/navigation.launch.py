@@ -1,4 +1,4 @@
-"""자율 주행: nav2. bringup(lidar:=true)을 먼저 띄운다.
+"""자율 주행: nav2. bringup을 먼저 띄운다 (라이다 /scan 포함).
 
     ros2 launch airo_swerve_navigation navigation.launch.py map:=$HOME/maps/my_map.yaml   # 저장한 지도 + AMCL
     ros2 launch airo_swerve_navigation navigation.launch.py slam:=true                    # 지도를 만들면서 주행
@@ -22,7 +22,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('map', default_value='', description='지도 yaml (slam:=false일 때)'),
-        DeclareLaunchArgument('slam', default_value='false', description='true: 저장한 지도 대신 slam_toolbox'),
+        DeclareLaunchArgument('slam', default_value='false', description='true: 저장한 지도 대신 Cartographer로 지도를 만들며 주행'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('params_file', default_value=PathJoinSubstitution([pkg, 'config', 'nav2.yaml'])),
 
