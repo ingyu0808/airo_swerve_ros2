@@ -29,8 +29,8 @@ swerve_drive_controller:
     max_scrub_speed: 0.05       # m/s
 
     linear:
-      max_velocity: 0.8         # m/s
-      max_acceleration: 1.0     # m/s²
+      max_velocity: 1.8         # m/s (바퀴 167 rpm. 회전을 같이 하면 바퀴 200 rpm에서 차체 속도를 같은 비율로 줄인다)
+      max_acceleration: 1.5     # m/s² (1.8 m/s에서 멈추는 데 1.1 m)
     angular:
       max_velocity: 1.2         # rad/s
       max_acceleration: 2.0     # rad/s²

@@ -1,5 +1,5 @@
 # nav2 설정 (ROS 2 Humble). swerve라 옆 이동(vy)을 쓴다: AMCL Omni 모델, MPPI Omni 모델.
-# 속도·가속 상한은 swerve_controllers.yaml(0.8 m/s, 1.2 rad/s, 1.0 m/s², 2.0 rad/s²) 안쪽으로 둔다.
+# 속도·가속 상한은 swerve_controllers.yaml(1.8 m/s, 1.2 rad/s, 1.5 m/s², 2.0 rad/s²) 안쪽으로 둔다.
 
 amcl:
   ros__parameters:
