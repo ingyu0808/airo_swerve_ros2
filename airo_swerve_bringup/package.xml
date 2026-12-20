@@ -3,7 +3,7 @@
 <package format="3">
   <name>airo_swerve_bringup</name>
   <version>0.1.0</version>
-  <description>AIRO swerve 로봇 bringup: 실물·mock 실행 launch, RViz, 하드웨어 설정(hardware.yaml), udev 규칙</description>
+  <description>AIRO swerve 로봇 bringup: 실물·mock 실행 launch, RViz, 하드웨어 설정(hardware.yaml), udev 규칙, RPLIDAR</description>
   <maintainer email="chldlsrbmoral05@gmail.com">ingyu</maintainer>
   <license>Apache-2.0</license>
 
@@ -13,6 +13,7 @@
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>rviz2</exec_depend>
+  <exec_depend>rplidar_ros</exec_depend>
   <exec_depend>airo_swerve_control</exec_depend>
   <exec_depend>airo_swerve_description</exec_depend>
   <exec_depend>airo_swerve_base</exec_depend>

@@ -80,6 +80,13 @@ def test_module_positions_match_geometry():
         assert w.find('axis').get('xyz').split() == ['0', '1', '0']
 
 
+def test_laser_frame_matches_geometry():
+    j = urdf_joint(expand('mock'), 'laser_joint')
+    assert j.find('parent').get('link') == 'base_link' and j.find('child').get('link') == 'laser_link'
+    xyz = tuple(map(float, j.find('origin').get('xyz').split()))
+    assert xyz == pytest.approx((GEOM['lidar_x'], GEOM['lidar_y'], GEOM['lidar_z']))
+
+
 def test_meshes_exist():
     for f in ['chassis.stl', 'module_body.stl', 'steering.stl', 'wheel.stl']:
         assert os.path.getsize(os.path.join(SHARE, 'meshes', f)) > 1000

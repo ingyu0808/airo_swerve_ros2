@@ -8,6 +8,7 @@ AIRO 4륜 독립 조향(swerve) 이동 로봇용 ROS 2 Humble 패키지입니다
 | `airo_swerve_description` | URDF, 메시, RViz 설정 |
 | `airo_swerve_control` | swerve 컨트롤러 (`/cmd_vel` → 조향 4 + 바퀴 4, `/odom`) |
 | `airo_swerve_base` | 하드웨어 인터페이스 (RMD-X8 조향 CAN, MD400T 구동 RS485), 모터 설정 도구 |
+| `airo_swerve_navigation` | SLAM (slam_toolbox), 자율 주행 (nav2) 설정과 launch |
 
 ## 설치
 
@@ -47,6 +48,24 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard   # 키보드 조종 (Shift
 | `/joint_states` | `sensor_msgs/JointState` | 조향 4, 바퀴 4 |
 | `/diagnostics` | `diagnostic_msgs/DiagnosticArray` | 모터 상태, 알람 |
 | `/swerve_hardware/reset` | `std_srvs/Trigger` | E-stop·통신 끊김(FAULT) 뒤 재개 |
+
+## SLAM, 자율 주행
+
+라이다(RPLIDAR)를 차체 위 가운데에 달고, bringup을 `lidar:=true`로 띄웁니다.
+라이다 모델에 맞는 통신 속도는 `airo_swerve_bringup/config/lidar.yaml`, 장착 위치는 `airo_swerve_description/config/geometry.yaml`의 `lidar_*`입니다.
+
+```bash
+ros2 launch airo_swerve_bringup bringup.launch.py lidar:=true
+
+# 1) 지도 만들기: 키보드로 천천히 한 바퀴 돌고 저장
+ros2 launch airo_swerve_navigation slam.launch.py
+ros2 run nav2_map_server map_saver_cli -f ~/maps/my_map
+
+# 2) 저장한 지도로 자율 주행: RViz에서 2D Pose Estimate로 처음 위치, Nav2 Goal로 목표
+ros2 launch airo_swerve_navigation navigation.launch.py map:=$HOME/maps/my_map.yaml
+```
+
+`navigation.launch.py slam:=true`는 지도를 만들면서 바로 주행합니다. 경로 추종은 MPPI(Omni)라 옆으로도 움직이고, 속도는 0.5 m/s, 0.8 rad/s로 제한했습니다.
 
 ## 주의
 

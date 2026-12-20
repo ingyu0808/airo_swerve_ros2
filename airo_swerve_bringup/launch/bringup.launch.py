@@ -3,6 +3,7 @@
     ros2 launch airo_swerve_bringup bringup.launch.py                          # 실물 (CAN + RS485)
     ros2 launch airo_swerve_bringup bringup.launch.py rviz:=true               # 실물 + RViz
     ros2 launch airo_swerve_bringup bringup.launch.py use_mock_hardware:=true rviz:=true  # 하드웨어 없이 확인
+    ros2 launch airo_swerve_bringup bringup.launch.py lidar:=true              # RPLIDAR /scan 같이 (SLAM·nav2)
 
 키보드 조종 (다른 터미널):  ros2 run teleop_twist_keyboard teleop_twist_keyboard   (Shift+키 = 옆 이동)
 """
@@ -45,6 +46,9 @@ def _setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('rviz', default_value='false', description='RViz 실행'),
+        DeclareLaunchArgument('lidar', default_value='false', description='RPLIDAR 드라이버 실행 (/scan)'),
+        DeclareLaunchArgument('lidar_config', default_value=PathJoinSubstitution(
+            [FindPackageShare('airo_swerve_bringup'), 'config', 'lidar.yaml'])),
         DeclareLaunchArgument('use_mock_hardware', default_value='false',
                               description='true: 실물 대신 mock_components (하드웨어 없이 RViz 확인)'),
         DeclareLaunchArgument('hardware_config', default_value=PathJoinSubstitution(
@@ -53,6 +57,8 @@ def generate_launch_description():
         DeclareLaunchArgument('controllers_file', default_value=PathJoinSubstitution(
             [FindPackageShare('airo_swerve_control'), 'config', 'swerve_controllers.yaml'])),
         OpaqueFunction(function=_setup),
+        Node(package='rplidar_ros', executable='rplidar_node', name='rplidar_node', output='screen',
+             parameters=[LaunchConfiguration('lidar_config')], condition=IfCondition(LaunchConfiguration('lidar'))),
         Node(package='rviz2', executable='rviz2', condition=IfCondition(LaunchConfiguration('rviz')),
              arguments=['-d', PathJoinSubstitution(
                  [FindPackageShare('airo_swerve_description'), 'rviz', 'airo_swerve.rviz'])]),

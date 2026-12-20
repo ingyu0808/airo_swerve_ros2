@@ -6,6 +6,7 @@
     chassis_link         프레임·커버·상판 + 4개 모듈 고정부(서스펜션, RMD 하우징). 서스펜션은 고정으로 둔다
     {fl,fr,rl,rr}_steering_link  RMD 출력축에 직결된 바퀴 브래킷 (수직축 회전)
     {fl,fr,rl,rr}_wheel_link     MDH250 인휠모터
+    laser_link           RPLIDAR 스캔 중심 (/scan의 frame_id)
   인자
     hardware:=real|mock          ros2_control 하드웨어 선택
     hardware_config:=<yaml>      hardware:=real일 때 모터 ID·방향·영점 설정 (airo_swerve_bringup/config/hardware.yaml)
@@ -61,6 +62,19 @@
   <xacro:swerve_module prefix="fr" x="${hx}" y="${-hy}" mesh_yaw="${visual_yaw + pi}"/>
   <xacro:swerve_module prefix="rl" x="${-hx}" y="${hy}" mesh_yaw="${visual_yaw}"/>
   <xacro:swerve_module prefix="rr" x="${-hx}" y="${-hy}" mesh_yaw="${visual_yaw + pi}"/>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
+    <origin xyz="${geom['lidar_x']} ${geom['lidar_y']} ${geom['lidar_z']}" rpy="0 0 ${geom['lidar_yaw']}"/>
+  </joint>
+  <link name="laser_link">
+    <visual>
+      <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.04" length="0.05"/></geometry>
+      <material name="tire_black"/>
+    </visual>
+  </link>
 
   <xacro:swerve_ros2_control hardware="$(arg hardware)" hardware_config="$(arg hardware_config)"/>
 </robot>
