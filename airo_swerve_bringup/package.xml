@@ -3,17 +3,23 @@
 <package format="3">
   <name>airo_swerve_bringup</name>
   <version>0.1.0</version>
-  <description>AIRO swerve 로봇 bringup: 실물·mock 실행 launch, RViz, 하드웨어 설정(hardware.yaml), udev 규칙, RPLIDAR</description>
+  <description>AIRO swerve 로봇 bringup: 실물·mock 실행 launch, RViz, 하드웨어 설정(hardware.yaml), udev 규칙, RPLIDAR A2M12</description>
   <maintainer email="chldlsrbmoral05@gmail.com">ingyu</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <exec_depend>controller_manager</exec_depend>
+  <exec_depend>controller_manager_msgs</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>rviz2</exec_depend>
-  <exec_depend>rplidar_ros</exec_depend>
+  <exec_depend>sllidar_ros2</exec_depend>   <!-- rosdep에 없다: src에 clone (README) -->
   <exec_depend>airo_swerve_control</exec_depend>
   <exec_depend>airo_swerve_description</exec_depend>
   <exec_depend>airo_swerve_base</exec_depend>

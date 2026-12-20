@@ -1,10 +1,11 @@
-# RPLIDAR (rplidar_ros). bringup.launch.py lidar:=true일 때 쓴다.
-rplidar_node:
+# RPLIDAR A2M12 (sllidar_ros2). bringup.launch.py가 같이 띄운다 (lidar:=false면 안 띄움).
+# 최상위 키는 launch의 노드 이름(LIDAR_NODE)과 같아야 한다
+sllidar_node:
   ros__parameters:
     channel_type: serial
     serial_port: /dev/rplidar          # udev 규칙이 만드는 링크
-    serial_baudrate: 460800            # C1: 460800, A1·A2M8: 115200, A2M12·A3·S1: 256000, S2·S3: 1000000
+    serial_baudrate: 256000            # 장착한 A2M12. C1: 460800, A1·A2M8: 115200, A2M12·A3·S1: 256000, S2·S3: 1000000
     frame_id: laser_link
     inverted: false
     angle_compensate: true
-    scan_mode: Standard                # A3·S 계열은 Sensitivity 등. 비우면 기본 모드
+    scan_mode: Sensitivity             # A2M12: Sensitivity (16 kHz, 10 Hz). 비우면 기본 모드

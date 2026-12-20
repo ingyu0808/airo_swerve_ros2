@@ -1,7 +1,10 @@
-"""URDF 기하(geometry.yaml)와 컨트롤러 설정(swerve_controllers.yaml)이 어긋나지 않았는지 확인한다."""
+"""URDF 기하(geometry.yaml)·컨트롤러 설정(swerve_controllers.yaml)·라이다 설정(lidar.yaml)이 어긋나지 않았는지 확인한다."""
+import importlib.util
 import os
+import xml.etree.ElementTree as ET
 
 import pytest
+import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
 
@@ -9,6 +12,14 @@ from ament_index_python.packages import get_package_share_directory
 def load(pkg, *path):
     with open(os.path.join(get_package_share_directory(pkg), *path)) as fh:
         return yaml.safe_load(fh)
+
+
+def load_bringup_launch():
+    path = os.path.join(get_package_share_directory('airo_swerve_bringup'), 'launch', 'bringup.launch.py')
+    spec = importlib.util.spec_from_file_location('bringup_launch', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_controller_geometry_matches_urdf():
@@ -43,3 +54,18 @@ def test_hardware_mapping_is_complete_and_unique():
         assert m['md_channel'] in (1, 2)
         assert m['steering_direction'] in (1, -1)
         assert m['wheel_direction'] in (1, -1)
+
+
+def test_lidar_params_reach_the_driver_node():
+    # lidar.yaml의 최상위 키가 bringup이 띄우는 노드 이름과 다르면 파라미터가 조용히 무시되고,
+    # 드라이버 기본값(/dev/ttyUSB0 = RS485 변환기)을 열어 라이다가 돌지 않는다
+    launch = load_bringup_launch()
+    lidar = load('airo_swerve_bringup', 'config', 'lidar.yaml')
+    assert list(lidar) == [launch.LIDAR_NODE]
+    params = lidar[launch.LIDAR_NODE]['ros__parameters']
+    assert params['serial_port'] == '/dev/rplidar'
+    urdf = xacro.process_file(
+        os.path.join(get_package_share_directory('airo_swerve_description'), 'urdf', 'airo_swerve.urdf.xacro'),
+        mappings={'hardware': 'mock'}).toxml()
+    links = {link.get('name') for link in ET.fromstring(urdf).findall('link')}
+    assert params['frame_id'] in links, '스캔 frame_id가 URDF 링크여야 RViz·SLAM이 TF로 위치를 안다'

@@ -19,14 +19,15 @@ Visualization Manager:
     - Class: rviz_default_plugins/TF
       Name: TF
       Enabled: false
-    - Class: rviz_default_plugins/Odometry
-      Name: Odometry
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
       Enabled: true
       Topic:
-        Value: /odom
-      Keep: 200
-      Shape:
-        Value: Axes
+        Value: /scan
+        Reliability Policy: Best Effort
+      Size (m): 0.03
+      Color Transformer: FlatColor
+      Color: 255; 0; 0
   Global Options:
     Fixed Frame: odom
   Tools:

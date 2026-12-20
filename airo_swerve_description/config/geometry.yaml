@@ -7,8 +7,10 @@ steering_axis_height: 0.238   # 지면에서 RMD 출력 플랜지까지
 steering_limit: 6.28318531    # ±360°
 cad_front_is_plus_z: true
 
-# 라이다 (RPLIDAR) 위치: base_link 기준 스캔 중심. 차체 윗면 가운데에 단다고 가정한 값이라 장착 후 실측해 고친다
-lidar_x: 0.0
+# 라이다 (RPLIDAR A2M12) 위치: base_link 기준 스캔 중심
+#   x: 차체 앞쪽 끝판(CAD x = +0.4065)에서 라이다 중심까지 58 mm 안쪽 (실측)
+#   y: 좌우 가운데, z: 차체 윗면(0.4255) 위 스캔면 높이 가정값이라 실측하면 고친다
+lidar_x: 0.3485
 lidar_y: 0.0
 lidar_z: 0.47
-lidar_yaw: 0.0                # 라이다 케이블 쪽이 뒤를 보면 0 (RPLIDAR 0°가 로봇 앞)
+lidar_yaw: 3.14159265         # π: 실물에서 0이면 스캔 앞뒤가 반대로 보였다 (RPLIDAR 0°가 로봇 뒤)

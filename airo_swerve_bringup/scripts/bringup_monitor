@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import sys
+
+from airo_swerve_bringup.monitor import main
+
+sys.exit(main())
