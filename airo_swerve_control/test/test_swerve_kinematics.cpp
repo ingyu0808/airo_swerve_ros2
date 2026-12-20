@@ -17,7 +17,7 @@ using airo_swerve_control::TwistLimits;
 namespace
 {
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kHx = 0.293, kHy = 0.247955;  // STEP 실측 (휠베이스 0.586, 트랙 0.49591)
+constexpr double kHx = 0.293, kHy = 0.247955;  // CAD 치수 (휠베이스 0.586, 트랙 0.49591)
 
 SwerveKinematics robot(double max_wheel_speed = 2.157)
 {

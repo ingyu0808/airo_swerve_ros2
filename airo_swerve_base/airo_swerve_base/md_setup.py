@@ -1,16 +1,15 @@
 """MD400T 구동 드라이버 점검 도구 (RS485). bringup을 끈 상태에서 쓴다.
 
     md_setup scan                       # 속도·ID를 바꿔 가며 응답하는 드라이버 찾기
-    md_setup check                      # 모델명·설정 점검 (시험 프로그램과 같은 기준, 읽기만)
+    md_setup check                      # 모델명·설정 점검 (bringup과 같은 기준, 읽기만)
     md_setup watchdog                   # 통신 감시(PID 185)가 0.3~1.0 s 밖이면 0.5 s로 쓰고 다시 읽기
     md_setup encoder                    # 위치를 엔코더로 세기(PID 46 = 1). 엔코더 배선·JUMP_E 스위치를 먼저 확인
-    md_setup baud 115200                # 통신 속도(PID 135, MDROBOT 안내). 실물 MD400T-FOC V7.x에선 써도 안 바뀌었다(2026-12-20)
+    md_setup baud 115200                # 통신 속도(PID 135). V7.x 펌웨어에선 적용되지 않았다
     md_setup status 1                   # ID 1의 두 채널 rpm·전류·상태·엔코더
     md_setup spin 1 1 5 --seconds 2     # ID 1 MOT1을 5 rpm으로 2초 (바퀴 띄우고 방향 확인)
     md_setup reset-alarm 1
 
-통신 방식과 점검 기준은 실물에서 돌려 본 시험 프로그램(MD400T·RMD 실물 시험 프로그램)과 같다:
-19200 bps, PID 207(응답 없음) → PID 4로 210 요청, PID 79=5, 21·65=15, 156·170=4096, 46=1, 82=0, 71=0/1, 185=3~10.
+점검 기준: 19200 bps, PID 79=5, 21·65=15, 156·170=4096, 46=1, 82=0, 71=0/1, 185=3~10.
 ID 변경은 제조사 프로그램(MDAS)에서 한다. 통신 속도는 `baud`로 바꾸고 hardware.yaml의 rs485_baudrate도 같이 바꾼다.
 속도를 모르게 되면 `md_setup scan`으로 찾는다 (최후 수단: 매뉴얼의 DIP_SW 초기화 → 19200·ID 1).
 
@@ -76,7 +75,7 @@ def cmd_check(bus, args):
 
 @with_bus
 def cmd_watchdog(bus, args):
-    """시험 프로그램과 같이: 범위(3~10) 밖일 때만 5(0.5 s)로 쓰고 다시 읽어 확인한다"""
+    """범위(3~10) 밖일 때만 5(0.5 s)로 쓰고 다시 읽어 확인한다"""
     for dev_id in args.ids:
         chans = bus.main_data(dev_id)
         if chans is None:
@@ -224,7 +223,7 @@ def main(argv=None):
     p.add_argument('channel', type=int, choices=[1, 2])
     p.add_argument('rpm', type=int)
     p.add_argument('--seconds', type=float, default=2.0)
-    p.add_argument('--limit', type=int, default=10, help='허용 최대 rpm (시험 프로그램 기본 ±10)')
+    p.add_argument('--limit', type=int, default=10, help='허용 최대 rpm (기본 ±10)')
     p = sub.add_parser('reset-alarm')
     p.add_argument('id', type=int)
     args = ap.parse_args(argv)

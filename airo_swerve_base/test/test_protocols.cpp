@@ -79,7 +79,7 @@ TEST(MdProtocol, VelocityCommandMatchesOfficialExample)
 
 TEST(MdProtocol, FramesMatchVerifiedTestProgram)
 {
-  // 실물 MD400T를 돌린 시험 프로그램(실물 시험 프로그램)의 기대 바이트
+  // 실물 MD400T에서 확인한 바이트
   EXPECT_EQ(md::request_pid(md::kMidPcMmi, 1, md::kModel),
     (std::vector<uint8_t>{183, 184, 1, 4, 1, 205, 190}));
   EXPECT_EQ(md::pnt_velocity_command(md::kMidPcMmi, 2, -200, 200, false),

@@ -4,7 +4,7 @@ from airo_swerve_base.rmd_setup import update_offsets_text
 
 
 def test_md_examples():
-    # 실물 MD400T를 돌린 시험 프로그램(실물 시험 프로그램)의 기대 바이트
+    # 실물 MD400T에서 확인한 바이트
     assert md.request_pid(1, md.PID_MODEL) == bytes((183, 184, 1, 4, 1, 205, 190))
     assert md.pnt_velocity_command(2, -200, 200) == bytes((183, 184, 2, 207, 7, 1, 56, 255, 1, 200, 0, 0, 184))
     assert md.set_comm_watch(1, 5) == bytes((183, 184, 1, 185, 2, 5, 0, 208))

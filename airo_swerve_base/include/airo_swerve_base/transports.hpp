@@ -1,6 +1,6 @@
 // 리눅스 통신 수단. ROS 의존 없음.
 //   CAN  : SocketCan (커널 드라이버가 있는 어댑터: candleLight/gs_usb, PEAK 등)
-//          ZlgCan    (ZLG USBCAN-I/II 계열. MYACTUATOR 설정 프로그램과 실물 시험 프로그램 시험 프로그램이 쓴 어댑터.
+//          ZlgCan    (ZLG USBCAN-I/II 계열. MYACTUATOR USB-CAN.
 //                     리눅스에는 커널 드라이버가 없어 ZLG가 배포하는 VCI 라이브러리(libusbcan.so)를 dlopen으로 부른다)
 //   RS485: SerialPort (termios, USB-RS485 변환기)
 #pragma once
@@ -62,7 +62,7 @@ struct ZlgCanConfig
 };
 
 /// ZLG VCI API(VCI_OpenDevice/InitCAN/StartCAN/Transmit/Receive/ResetCAN/CloseDevice)를 dlopen으로 쓴다.
-/// 구조체 배치와 비트 타이밍은 실물 시험 프로그램(실기에서 동작 확인)와 같다.
+/// 구조체 배치와 비트 타이밍은 실물에서 동작을 확인했다.
 class ZlgCan : public CanBus
 {
 public:

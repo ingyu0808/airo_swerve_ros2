@@ -1,7 +1,6 @@
 """MDROBOT MDT(MD400T) RS485 프로토콜 (C++ md_protocol.hpp와 같은 내용의 파이썬판).
 
-기준: 실물 MD400T를 돌려 본 시험 프로그램(MD400T·RMD 실물 시험 프로그램).
-  19200 bps 8N1, 보내는 머리 183 184 / 받는 머리 184 183, PID 207(D6 = 0)을 보낸 뒤 PID 4로 210을 요청,
+19200 bps 8N1, 보내는 머리 183 184 / 받는 머리 184 183, PID 207(D6 = 0)을 보낸 뒤 PID 4로 210을 요청,
   패킷 사이 전송 시간 + 4 ms. 쓰기에는 PID 7(ACK)이 올 수 있다.
 패킷: RMID | TMID | ID | PID | LEN | DATA | CHK,  CHK = (−합) & 0xFF
 """
@@ -13,7 +12,7 @@ import time
 import tty
 
 MID_DRIVER = 183
-MID_PC_MMI = 184      # 시험 프로그램이 쓰는 PC 쪽 MID (기본)
+MID_PC_MMI = 184      # PC 쪽 MID (기본)
 MID_PC = 172          # 공식 ROS1 노드 값 (실물 미확인)
 
 PID_REQ_PID_DATA = 4
@@ -35,16 +34,16 @@ DEFAULT_BAUD = 19200
 STATE_BITS = ['알람', '속도 제어 실패', '과전압/저전압', '과온도', '과부하/FAULT', '홀센서/엔코더 감지 실패',
               '회전방향 불일치', '스톨']
 
-# 시작 점검 (시험 프로그램 controller.py의 EXPECTED, PID 71, PID 185와 같은 기준): (PID, 바이트 수, 최소, 최대, 뜻)
+# 시작 점검: (PID, 바이트 수, 최소, 최대, 뜻)
 STARTUP_PARAMS = [
-    (79, 1, 5, 5, '시험 프로그램 기준값'),
+    (79, 1, 5, 5, '기준값'),
     (21, 1, 15, 15, 'MOT1 홀 타입 = 극수/2 (MDH250 30극)'),
     (65, 1, 15, 15, 'MOT2 홀 타입 = 극수/2 (MDH250 30극)'),
     (156, 2, 4096, 4096, 'MOT1 엔코더 PPR (MDH250 4096)'),
     (170, 2, 4096, 4096, 'MOT2 엔코더 PPR (MDH250 4096)'),
     (PID_USE_ENC_POSI, 1, 1, 1, '위치를 엔코더로 셈. 0이면 홀 센서(한 바퀴 90)라 odom이 1/180 → ros2 run airo_swerve_base md_setup encoder'),
-    (82, 1, 0, 0, '시험 프로그램 기준값'),
-    (71, 1, 0, 1, '시험 프로그램 기준값 (0 또는 1)'),
+    (82, 1, 0, 0, '기준값'),
+    (71, 1, 0, 1, '기준값 (0 또는 1)'),
     (PID_COM_WATCH_DELAY, 2, 3, 10, '통신 감시 0.3~1.0 s (끊기면 드라이버가 스스로 정지)'),
 ]
 
@@ -216,7 +215,7 @@ class SerialPort:
 
 
 class Bus:
-    """MD 드라이버와 요청-응답 (설정 도구용). 시험 프로그램 bus.py와 같은 간격으로 보낸다."""
+    """MD 드라이버와 요청-응답 (설정 도구용). 패킷 사이 간격을 지킨다."""
 
     def __init__(self, path, baud=DEFAULT_BAUD, pc_mid=MID_PC_MMI):
         self.port = SerialPort(path, baud)

@@ -91,14 +91,14 @@ std::string state_string(uint8_t s)
 const std::vector<ExpectedParam> & startup_params()
 {
   static const std::vector<ExpectedParam> params{
-    {79, 1, 5, 5, "시험 프로그램 기준값"},
+    {79, 1, 5, 5, "기준값"},
     {21, 1, 15, 15, "MOT1 홀 타입 = 극수/2 (MDH250 30극)"},
     {65, 1, 15, 15, "MOT2 홀 타입 = 극수/2 (MDH250 30극)"},
     {156, 2, 4096, 4096, "MOT1 엔코더 PPR (MDH250 4096)"},
     {170, 2, 4096, 4096, "MOT2 엔코더 PPR (MDH250 4096)"},
     {kUseEncPosi, 1, 1, 1, "위치를 엔코더로 셈. 0이면 홀 센서(한 바퀴 90)라 odom이 1/180 → ros2 run airo_swerve_base md_setup encoder"},
-    {82, 1, 0, 0, "시험 프로그램 기준값"},
-    {71, 1, 0, 1, "시험 프로그램 기준값 (0 또는 1)"},
+    {82, 1, 0, 0, "기준값"},
+    {71, 1, 0, 1, "기준값 (0 또는 1)"},
     {kComWatchDelay, 2, 3, 10, "통신 감시 0.3~1.0 s (끊기면 드라이버가 스스로 정지)"},
   };
   return params;

@@ -1,7 +1,6 @@
 // MDROBOT MDT 시리즈(MD400T) RS485 프로토콜 중 이 로봇이 쓰는 부분.
-// 기준: 실물 MD400T 2대를 돌려 본 시험 프로그램(MD400T·RMD 실물 시험 프로그램)과
-//       그 근거인 MD RS-485 통신사양서 V6.4h. 시험 프로그램에서 확인된 값:
-//   - 19200 bps 8N1, 드라이버 ID 1(앞)·2(뒤), MOT1 = 왼쪽, MOT2 = 오른쪽
+// 기준: MD RS-485 통신사양서 V6.4h, 실물 MD400T 2대에서 확인한 값:
+//   - 19200 bps 8N1, 드라이버 ID 1(뒤)·2(앞). 바퀴 배치는 hardware.yaml modules
 //   - 보내는 패킷 머리 183, 184 / 받는 패킷 머리 184, 183  (TMID 184 = PC 쪽 MID)
 //   - PID 207(2채널 rpm, D6 = 0 응답 없음)을 보낸 뒤 PID 4로 PID 210(18바이트)을 따로 요청
 //   - 패킷 사이 간격: 전송 시간 + 4 ms. 쓰기에는 PID 7(ACK)이 올 수 있다
@@ -22,7 +21,7 @@ namespace airo_swerve_base::md
 {
 
 constexpr uint8_t kMidDriver = 183;   // 0xB7 드라이버
-constexpr uint8_t kMidPcMmi = 184;    // 0xB8 PC(MMI). 시험 프로그램이 쓰는 값 (기본)
+constexpr uint8_t kMidPcMmi = 184;    // 0xB8 PC(MMI) (기본)
 constexpr uint8_t kMidPc = 172;       // 0xAC 공식 ROS1 노드가 쓰는 값 (실물 미확인)
 
 enum Pid : uint8_t
@@ -32,7 +31,7 @@ enum Pid : uint8_t
   kCommand = 10,          // 1바이트 명령 (kCmd*)
   kPosiReset = 13,        // 위치 0으로
   kUseEncPosi = 46,       // USE_ENC_POSI: 1이면 PID 210 위치가 엔코더 카운트 (0이면 홀 센서, MDROBOT 안내)
-  kComWatchDelay = 185,   // 통신 감시 시간 (2바이트, 0.1 s 단위. 시험 프로그램 허용 범위 3~10)
+  kComWatchDelay = 185,   // 통신 감시 시간 (2바이트, 0.1 s 단위. 허용 범위 3~10)
   kModel = 205,           // 모델명 (ASCII, "MD400T")
   kPntVelCmd = 207,       // 2채널 속도 명령 (7바이트)
   kPntMainData = 210,     // 2채널 피드백 (18바이트)
@@ -78,7 +77,7 @@ std::vector<uint8_t> set_comm_watch(uint8_t pc_mid, uint8_t id, uint16_t ticks);
 std::optional<PntMainData> parse_pnt_main_data(const Packet & p);
 std::string state_string(uint8_t state);
 
-/// 시작할 때 읽어 확인하는 설정 (시험 프로그램 controller.py의 EXPECTED·PID 71·PID 185와 같은 기준)
+/// 시작할 때 읽어 확인하는 설정
 struct ExpectedParam
 {
   uint8_t pid;

@@ -175,7 +175,7 @@ ZLG_BIT_TIMING = {1000000: (0x00, 0x14), 500000: (0x00, 0x1C), 250000: (0x01, 0x
 
 
 class ZlgCanBus(_Bus):
-    """ZLG USBCAN-I/II (VCI API, 리눅스 libusbcan.so). 실물 시험 프로그램의 리눅스판."""
+    """ZLG USBCAN-I/II (VCI API, 리눅스 libusbcan.so)."""
 
     def __init__(self, library='libusbcan.so', device_type=3, device_index=0, channel=0, bitrate=1000000):
         if bitrate not in ZLG_BIT_TIMING:

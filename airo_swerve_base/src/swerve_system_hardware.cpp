@@ -336,7 +336,7 @@ bool SwerveSystemHardware::all_healthy_locked(Clock::time_point now, std::string
     }
     if (s.angle_valid) {
       // 조향각이 조인트 범위를 크게 벗어났으면 멈춘다: 영점이 틀렸거나 전원을 껐다 켜며 다회전 각도가 바뀐 경우라
-      // 그대로 명령하면 케이블을 한 바퀴 감을 수 있다 (README '전원 끄기 전')
+      // 그대로 명령하면 케이블을 한 바퀴 감을 수 있다 (README '주의')
       const double joint_deg = s.dir * (s.angle_centideg / 100.0 - s.zero_deg);
       if (joint_deg < s.min_deg - kSteeringRangeMarginDeg || joint_deg > s.max_deg + kSteeringRangeMarginDeg) {
         std::ostringstream o;
@@ -653,7 +653,7 @@ void SwerveSystemHardware::can_loop()
             break;
           }
           case rmd::kCommWatchdog: {
-            // 응답은 보낸 프레임과 같아야 한다 (실물 시험 프로그램)과 같은 기준)
+            // 응답은 보낸 프레임과 같아야 한다
             const auto expected = rmd::comm_watchdog(s.id, rmd_watchdog_ms_);
             if (f.data == expected.data) {
               if (!s.watchdog_confirmed) {
@@ -686,7 +686,7 @@ bool SwerveSystemHardware::md_send(const std::vector<uint8_t> & packet)
     serial_.close();
     return false;
   }
-  // 응답 없는 패킷: 전송 시간 + 4 ms 쉰 뒤 다음 패킷 (시험 프로그램 bus.py와 같다)
+  // 응답 없는 패킷: 전송 시간 + 4 ms 쉰 뒤 다음 패킷
   const double line_s = 10.0 * static_cast<double>(packet.size()) / rs485_baudrate_;
   std::this_thread::sleep_for(std::chrono::duration<double>(line_s + 0.004));
   return true;
@@ -735,7 +735,7 @@ std::optional<std::vector<uint8_t>> SwerveSystemHardware::md_query(md::Parser & 
 
 void SwerveSystemHardware::md_check_bus_idle()
 {
-  // 다른 장치(MDAS 연속 송신 등)가 버스를 쓰고 있으면 응답이 섞인다 (시험 프로그램 bus.py와 같은 확인)
+  // 다른 장치(MDAS 연속 송신 등)가 버스를 쓰고 있으면 응답이 섞인다
   serial_.flush_input();
   uint8_t buf[64];
   std::size_t got = 0;
@@ -924,7 +924,7 @@ void SwerveSystemHardware::rs485_loop()
     // 3) 피드백
     std::vector<bool> got(drivers_.size(), false);
     if (md_request_feedback_) {
-      // 시험 프로그램과 같은 순서: 두 드라이버에 PID 207(응답 없음) → 각각 PID 210 요청
+      // request 방식: 두 드라이버에 PID 207(응답 없음) → 각각 PID 210 요청
       for (std::size_t i = 0; i < drivers_.size() && serial_.is_open(); ++i) {
         md_send(md::pnt_velocity_command(md_pc_mid_, drivers_[i].id, rpm[i][0], rpm[i][1], false));
       }

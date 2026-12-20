@@ -2,7 +2,7 @@
 # 설치: sudo cp 99-airo-swerve.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
 #
 # USB-RS485 변환기(MD400T 2대) → /dev/swerve_rs485
-#   시험 프로그램이 쓴 U2D2는 FTDI FT232H(0403:6014). 다른 변환기면 아래 줄을 고친다:
+#   U2D2는 FTDI FT232H(0403:6014). 다른 변환기면 아래 줄을 고친다:
 #   `udevadm info -a -n /dev/ttyUSB0 | grep -E "idVendor|idProduct|serial"`. 흔한 칩: FTDI 0403:6001, CH340 1a86:7523, CP210x 10c4:ea60
 #   같은 PC에 U2D2가 여러 개면(Dynamixel용 등) ATTRS{serial}=="..."를 붙여 좁힌다.
 SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6014", SYMLINK+="swerve_rs485", MODE="0666"
